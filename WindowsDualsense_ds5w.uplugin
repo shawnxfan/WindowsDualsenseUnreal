@@ -13,9 +13,9 @@
 	"CanContainContent": false,
 	"IsBetaVersion": false,
 	"Installed": true,
-	"EnabledByDefault": false,
+	"EnabledByDefault": true,
 	"RequiresBuildPlatform": true,
-	"EngineVersion": "5.2.0",
+	"EngineVersion": "5.5.0",
 	"Modules": [
 		{
 			"Name": "WindowsDualsense_ds5w",
