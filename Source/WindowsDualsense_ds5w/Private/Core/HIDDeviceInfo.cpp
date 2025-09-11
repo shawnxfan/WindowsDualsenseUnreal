@@ -285,11 +285,11 @@ EPollResult FHIDDeviceInfo::PollTick(HANDLE Handle, BYTE* Buffer, DWORD Length, 
 	{
 		const DWORD Error = GetLastError();
 		if (ShouldTreatAsDisconnected(Error)) {
-			InvalidateHandle(Handle);
+			// InvalidateHandle(Handle);
 			return EPollResult::Disconnected;
 		}
 
-		InvalidateHandle(Handle);
+		// InvalidateHandle(Handle);
 		// Transient read/keep-alive issue
 		// State.LastSuccess = Now - Policy.WakeThreshold - std::chrono::milliseconds(1);
 		// return EPollResult::TransientError;
