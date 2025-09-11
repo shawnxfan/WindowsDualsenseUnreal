@@ -51,7 +51,7 @@ void FWindowsDualsense_ds5wModule::ShutdownModule()
 TSharedPtr<IInputDevice> FWindowsDualsense_ds5wModule::CreateInputDevice(
 	const TSharedRef<FGenericApplicationMessageHandler>& InCustomMessageHandler)
 {
-	return MakeShareable(new DeviceManager(InCustomMessageHandler));
+	return MakeShareable(new FDeviceManager(InCustomMessageHandler));
 }
 
 void FWindowsDualsense_ds5wModule::RegisterCustomKeys()

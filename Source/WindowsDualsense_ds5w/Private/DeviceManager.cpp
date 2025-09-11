@@ -9,23 +9,23 @@
 #include "Core/Interfaces/SonyGamepadTriggerInterface.h"
 #include "Misc/CoreDelegates.h"
 
-DeviceManager::DeviceManager(
+FDeviceManager::FDeviceManager(
 	const TSharedRef<FGenericApplicationMessageHandler>& InMessageHandler
 	): MessageHandler(InMessageHandler)
 {
-	FCoreDelegates::OnUserLoginChangedEvent.AddRaw(this, &DeviceManager::OnUserLoginChangedEvent);
+	FCoreDelegates::OnUserLoginChangedEvent.AddRaw(this, &FDeviceManager::OnUserLoginChangedEvent);
 }
 
-DeviceManager::~DeviceManager()
+FDeviceManager::~FDeviceManager()
 {
 	FCoreDelegates::OnUserLoginChangedEvent.RemoveAll(this);
 }
 
-void DeviceManager::SendControllerEvents()
+void FDeviceManager::SendControllerEvents()
 {
 }
 
-void DeviceManager::Tick(float DeltaTime)
+void FDeviceManager::Tick(float DeltaTime)
 {
 	FDeviceRegistry::Get()->DetectedChangeConnections(DeltaTime);
 	
@@ -67,7 +67,7 @@ void DeviceManager::Tick(float DeltaTime)
 	}
 }
 
-void DeviceManager::SetDeviceProperty(int32 ControllerId, const FInputDeviceProperty* Property)
+void FDeviceManager::SetDeviceProperty(int32 ControllerId, const FInputDeviceProperty* Property)
 {
 	if (!Property) return;
 
@@ -94,7 +94,7 @@ void DeviceManager::SetDeviceProperty(int32 ControllerId, const FInputDeviceProp
 	}
 }
 
-void DeviceManager::SetHapticFeedbackValues(const int32 ControllerId, const int32 Hand, const FHapticFeedbackValues& Values)
+void FDeviceManager::SetHapticFeedbackValues(const int32 ControllerId, const int32 Hand, const FHapticFeedbackValues& Values)
 {
 	UE_LOG(LogTemp, Warning, TEXT("SetHapticFeedbackValues"));
 	const FInputDeviceId DeviceId = GetGamepadInterface(ControllerId);
@@ -112,7 +112,7 @@ void DeviceManager::SetHapticFeedbackValues(const int32 ControllerId, const int3
 	GamepadTrigger->SetHapticFeedback(Hand, &Values);
 }
 
-void DeviceManager::SetChannelValues(int32 ControllerId, const FForceFeedbackValues& Values)
+void FDeviceManager::SetChannelValues(int32 ControllerId, const FForceFeedbackValues& Values)
 {
 	const FInputDeviceId DeviceId = GetGamepadInterface(ControllerId);
 	if (!DeviceId.IsValid())
@@ -129,7 +129,7 @@ void DeviceManager::SetChannelValues(int32 ControllerId, const FForceFeedbackVal
 	Gamepad->SetVibration(Values);
 }
 
-void DeviceManager::SetLightColor(const int32 ControllerId, const FColor Color)
+void FDeviceManager::SetLightColor(const int32 ControllerId, const FColor Color)
 {
 	const FInputDeviceId DeviceId = GetGamepadInterface(ControllerId);
 	if (!DeviceId.IsValid())
@@ -146,7 +146,7 @@ void DeviceManager::SetLightColor(const int32 ControllerId, const FColor Color)
 	Gamepad->SetLightbar(Color);
 }
 
-void DeviceManager::ResetLightColor(const int32 ControllerId)
+void FDeviceManager::ResetLightColor(const int32 ControllerId)
 {
 	const FInputDeviceId DeviceId = GetGamepadInterface(ControllerId);
 	if (!DeviceId.IsValid())
@@ -163,7 +163,7 @@ void DeviceManager::ResetLightColor(const int32 ControllerId)
 	Gamepad->SetLightbar(FColor::Blue);
 }
 
-void DeviceManager::OnUserLoginChangedEvent(bool bLoggedIn, int32 UserId, int32 UserIndex) const
+void FDeviceManager::OnUserLoginChangedEvent(bool bLoggedIn, int32 UserId, int32 UserIndex) const
 {
 	const FPlatformUserId PlatformUserId = FPlatformUserId::CreateFromInternalId(UserId);
 	if (!bLoggedIn)
@@ -179,7 +179,7 @@ void DeviceManager::OnUserLoginChangedEvent(bool bLoggedIn, int32 UserId, int32 
 	}
 }
 
-FInputDeviceId DeviceManager::GetGamepadInterface(int32 ControllerId)
+FInputDeviceId FDeviceManager::GetGamepadInterface(int32 ControllerId)
 {
 	TArray<FInputDeviceId> Devices;
 	
