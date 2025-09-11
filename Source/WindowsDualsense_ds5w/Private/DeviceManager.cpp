@@ -11,23 +11,23 @@
 
 class UDualSenseLibrary;
 
-DeviceManager::DeviceManager(const TSharedRef<FGenericApplicationMessageHandler>& InMessageHandler,
+FDeviceManager::FDeviceManager(const TSharedRef<FGenericApplicationMessageHandler>& InMessageHandler,
                              bool Lazily): MessageHandler(InMessageHandler)
 {
 	LazyLoading = Lazily;
 	
 	DeviceMapper = FWindowsPlatformApplicationMisc::CreatePlatformInputDeviceManager();
-	DeviceMapper->Get().GetOnInputDeviceConnectionChange().AddRaw(this, &DeviceManager::OnConnectionChange);
-	FCoreDelegates::OnUserLoginChangedEvent.AddRaw(this, &DeviceManager::OnUserLoginChangedEvent);
+	DeviceMapper->Get().GetOnInputDeviceConnectionChange().AddRaw(this, &FDeviceManager::OnConnectionChange);
+	FCoreDelegates::OnUserLoginChangedEvent.AddRaw(this, &FDeviceManager::OnUserLoginChangedEvent);
 }
 
-DeviceManager::~DeviceManager()
+FDeviceManager::~FDeviceManager()
 {
 	FCoreDelegates::OnUserLoginChangedEvent.RemoveAll(this);
 	DeviceMapper->Get().GetOnInputDeviceConnectionChange().RemoveAll(this);
 }
 
-void DeviceManager::Tick(float DeltaTime)
+void FDeviceManager::Tick(float DeltaTime)
 {
 	if (LazyLoading) return;
 
@@ -74,7 +74,7 @@ void DeviceManager::Tick(float DeltaTime)
 	}
 }
 
-void DeviceManager::SetDeviceProperty(int32 ControllerId, const FInputDeviceProperty* Property)
+void FDeviceManager::SetDeviceProperty(int32 ControllerId, const FInputDeviceProperty* Property)
 {
 	if (LazyLoading || !Property) return;
 
@@ -95,7 +95,7 @@ void DeviceManager::SetDeviceProperty(int32 ControllerId, const FInputDeviceProp
 	}
 }
 
-void DeviceManager::SetHapticFeedbackValues(const int32 ControllerId, const int32 Hand, const FHapticFeedbackValues& Values)
+void FDeviceManager::SetHapticFeedbackValues(const int32 ControllerId, const int32 Hand, const FHapticFeedbackValues& Values)
 {
 	if (LazyLoading) return;
 
@@ -108,7 +108,7 @@ void DeviceManager::SetHapticFeedbackValues(const int32 ControllerId, const int3
 	GamepadTrigger->SetHapticFeedback(Hand, &Values);
 }
 
-void DeviceManager::SetChannelValues(int32 ControllerId, const FForceFeedbackValues& Values)
+void FDeviceManager::SetChannelValues(int32 ControllerId, const FForceFeedbackValues& Values)
 {
 	if (LazyLoading) return;
 
@@ -121,7 +121,7 @@ void DeviceManager::SetChannelValues(int32 ControllerId, const FForceFeedbackVal
 	Gamepad->SetVibration(Values);
 }
 
-void DeviceManager::SetLightColor(const int32 ControllerId, const FColor Color)
+void FDeviceManager::SetLightColor(const int32 ControllerId, const FColor Color)
 {
 	if (LazyLoading) return;
 
@@ -134,7 +134,7 @@ void DeviceManager::SetLightColor(const int32 ControllerId, const FColor Color)
 	Gamepad->SetLightbar(Color);
 }
 
-void DeviceManager::ResetLightColor(const int32 ControllerId)
+void FDeviceManager::ResetLightColor(const int32 ControllerId)
 {
 	if (LazyLoading) return;
 
@@ -147,7 +147,7 @@ void DeviceManager::ResetLightColor(const int32 ControllerId)
 	Gamepad->SetLightbar(FColor::Blue);
 }
 
-void DeviceManager::Reconnect(const FInputDeviceId& Device) const
+void FDeviceManager::Reconnect(const FInputDeviceId& Device) const
 {
 	if (LazyLoading) return;
 
@@ -157,7 +157,7 @@ void DeviceManager::Reconnect(const FInputDeviceId& Device) const
 	}
 }
 
-void DeviceManager::Disconnect(const FInputDeviceId& Device) const
+void FDeviceManager::Disconnect(const FInputDeviceId& Device) const
 {
 	if (LazyLoading) return;
 
@@ -167,7 +167,7 @@ void DeviceManager::Disconnect(const FInputDeviceId& Device) const
 	}
 }
 
-void DeviceManager::OnConnectionChange(EInputDeviceConnectionState Connected, FPlatformUserId PlatformUserId,
+void FDeviceManager::OnConnectionChange(EInputDeviceConnectionState Connected, FPlatformUserId PlatformUserId,
 											  FInputDeviceId InputDeviceId) const
 {
 	const bool bIsConnected = (Connected == EInputDeviceConnectionState::Connected);
@@ -185,7 +185,7 @@ void DeviceManager::OnConnectionChange(EInputDeviceConnectionState Connected, FP
 	}
 }
 
-void DeviceManager::OnUserLoginChangedEvent(bool bLoggedIn, int32 UserId, int32 UserIndex) const
+void FDeviceManager::OnUserLoginChangedEvent(bool bLoggedIn, int32 UserId, int32 UserIndex) const
 {
 	if (!bLoggedIn) return;
 

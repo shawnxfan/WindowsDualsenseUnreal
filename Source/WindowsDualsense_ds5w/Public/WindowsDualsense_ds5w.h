@@ -59,7 +59,7 @@ public:
 	 * on the Windows platform, ensuring proper resource management and functionality.
 	 */
 private:
-	TSharedPtr<DeviceManager> DeviceInstance;
+	TSharedPtr<FDeviceManager> DeviceInstance;
 	/**
 	 * Registers a set of custom input keys for PlayStation-specific controls.
 	 *

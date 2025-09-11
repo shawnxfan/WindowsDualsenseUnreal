@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Rafael Valoto/Publisher. All rights reserved.
+﻿// Copyright (c) 2025 Rafael Valoto/Publisher. All rights reserved.
 // Created for: WindowsDualsense_ds5w - Plugin to support DualSense controller on Windows.
 // Planned Release Year: 2025
 
@@ -27,16 +27,13 @@ void FWindowsDualsense_ds5wModule::ShutdownModule()
 TSharedPtr<IInputDevice> FWindowsDualsense_ds5wModule::CreateInputDevice(
 	const TSharedRef<FGenericApplicationMessageHandler>& InCustomMessageHandler)
 {
-	DeviceInstance = MakeShareable(new DeviceManager(InCustomMessageHandler, true));
-
+	// 先创建LibraryInstances
 	const UDeviceContainerManager* DualSenseLibraryManager = UDeviceContainerManager::Get();
-	if (!DualSenseLibraryManager)
-	{
-		UE_LOG(LogTemp, Error, TEXT("DualSense: Failed to create DualSense Library Manager"));
-		return DeviceInstance;
-	}
-
 	DualSenseLibraryManager->CreateLibraryInstances();
+
+	// 再创建DeviceInstance，此处会广播默认设备的连接事件
+	DeviceInstance = MakeShareable(new FDeviceManager(InCustomMessageHandler, true));
+
 	for (int32 i = 0; i < DualSenseLibraryManager->GetAllocatedDevices(); i++)
 	{
 		if (i < 1) continue;

@@ -694,6 +694,19 @@ public:
 	 * It is reset during library shutdown to clear all stored button states.
 	 */
 	TMap<const FName, bool> ButtonStates;
+	/**
+	 * A map representing the values of various analog inputs on a controller.
+	 *
+	 * Each key in the map is an analog input name (FName), and its associated value is a float
+	 * representing the current value of the analog input.
+	 *
+	 * This variable is primarily used for tracking analog input values and ensuring
+	 * accurate representation of input events, such as detecting changes in analog stick positions
+	 * or trigger pressures. The map is updated dynamically during controller runtime, including
+	 * in functions like OnControllerAnalog, which ensures real-time synchronization of analog input values.
+	 * It is reset during library shutdown to clear all stored analog input values.
+	 */
+	TMap<const FName, float> AnalogValues;
 	
 protected:
 	/**
