@@ -11,6 +11,9 @@
 #include "Core/PlayStationOutputComposer.h"
 #include "Core/Structs/FOutputContext.h"
 
+#define DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE  7849 / 32767.f
+#define DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE 8689 / 32767.f
+
 bool UDualSenseLibrary::InitializeLibrary(const FDeviceContext& Context)
 {
 	HIDDeviceContexts = Context;
@@ -38,6 +41,7 @@ bool UDualSenseLibrary::InitializeLibrary(const FDeviceContext& Context)
 void UDualSenseLibrary::ShutdownLibrary()
 {
 	ButtonStates.Reset();
+	AnalogValues.Reset();
 	FPlayStationOutputComposer::FreeContext(&HIDDeviceContexts);
 }
 
@@ -130,19 +134,32 @@ void UDualSenseLibrary::UpdateInput(const TSharedRef<FGenericApplicationMessageH
 	const size_t Padding = HIDDeviceContexts.ConnectionType == Bluetooth ? 2 : 1;
 	const unsigned char* HIDInput = &HIDDeviceContexts.Buffer[Padding];
 
-	const float LeftAnalogX = static_cast<char>(static_cast<short>(HIDInput[0x00] - 128));
-	const float LeftAnalogY = static_cast<char>(static_cast<short>(HIDInput[0x01] - 127) * -1);
-	InMessageHandler.Get().OnControllerAnalog(FGamepadKeyNames::LeftAnalogX, UserId, InputDeviceId,
-	                                          LeftAnalogX / 128.0f);
-	InMessageHandler.Get().OnControllerAnalog(FGamepadKeyNames::LeftAnalogY, UserId, InputDeviceId,
-	                                          LeftAnalogY / 128.0f);
+	// Send new analog data if it's different or outside the platform deadzone.
+	auto OnControllerAnalog = [this, &InMessageHandler, &UserId, &InputDeviceId](const FName& GamePadKey, const float NewAxisValue, auto& OldAxisValue, const auto DeadZone) {
+		if (OldAxisValue != NewAxisValue || FMath::Abs(NewAxisValue) > DeadZone)
+		{
+			InMessageHandler.Get().OnControllerAnalog(GamePadKey, UserId, InputDeviceId, NewAxisValue);
+		}
+		OldAxisValue = NewAxisValue;
+	};
 
-	const float RightAnalogX = static_cast<char>(static_cast<short>(HIDInput[0x02] - 128));
-	const float RightAnalogY = static_cast<char>(static_cast<short>(HIDInput[0x03] - 127) * -1);
-	InMessageHandler.Get().OnControllerAnalog(FGamepadKeyNames::RightAnalogX, UserId, InputDeviceId,
-	                                          RightAnalogX / 128.0f);
-	InMessageHandler.Get().OnControllerAnalog(FGamepadKeyNames::RightAnalogY, UserId, InputDeviceId,
-	                                          RightAnalogY / 128.0f);
+	const float LeftAnalogX = static_cast<char>(static_cast<short>(HIDInput[0x00] - 128)) / 128.0f;
+	const float LeftAnalogY = static_cast<char>(static_cast<short>(HIDInput[0x01] - 127) * -1) / 128.0f;
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::LeftStickUp, LeftAnalogY > DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE);
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::LeftStickDown, LeftAnalogY < -DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE);
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::LeftStickLeft, LeftAnalogX < -DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE);
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::LeftStickRight, LeftAnalogX > DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE);
+	OnControllerAnalog(FGamepadKeyNames::LeftAnalogX, LeftAnalogX, AnalogValues.FindOrAdd(FGamepadKeyNames::LeftAnalogX), DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE);
+	OnControllerAnalog(FGamepadKeyNames::LeftAnalogY, LeftAnalogY, AnalogValues.FindOrAdd(FGamepadKeyNames::LeftAnalogY), DUALSENSE_GAMEPAD_LEFT_THUMB_DEADZONE);
+
+	const float RightAnalogX = static_cast<char>(static_cast<short>(HIDInput[0x02] - 128)) / 128.0f;
+	const float RightAnalogY = static_cast<char>(static_cast<short>(HIDInput[0x03] - 127) * -1) / 128.0f;
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::RightStickUp, RightAnalogY > DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::RightStickDown, RightAnalogY < -DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::RightStickLeft, RightAnalogX < -DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	CheckButtonInput(InMessageHandler, UserId, InputDeviceId, FGamepadKeyNames::RightStickRight, RightAnalogX > DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	OnControllerAnalog(FGamepadKeyNames::RightAnalogX, RightAnalogX, AnalogValues.FindOrAdd(FGamepadKeyNames::RightAnalogX), DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE);
+	OnControllerAnalog(FGamepadKeyNames::RightAnalogY, RightAnalogY, AnalogValues.FindOrAdd(FGamepadKeyNames::RightAnalogY), DUALSENSE_GAMEPAD_RIGHT_THUMB_DEADZONE);
 
 	const float TriggerL = HIDInput[0x04] / 256.0f;
 	const float TriggerR = HIDInput[0x05] / 256.0f;
