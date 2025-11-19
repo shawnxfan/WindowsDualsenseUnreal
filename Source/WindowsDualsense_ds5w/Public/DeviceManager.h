@@ -14,10 +14,10 @@
  * This class interacts with platform-specific input device frameworks to handle
  * controllers, manage connections, update states, and process haptic feedback.
  */
-class WINDOWSDUALSENSE_DS5W_API DeviceManager final : public IInputDevice, public IHapticDevice
+class WINDOWSDUALSENSE_DS5W_API FDeviceManager final : public IInputDevice, public IHapticDevice
 {
 public:
-	virtual ~DeviceManager() override;
+	virtual ~FDeviceManager() override;
 
 	/**
 	 * Constructs a DeviceManager instance, initializing it with a message handler for input events
@@ -25,7 +25,7 @@ public:
 	 *
 	 * @param InMessageHandler The message handler responsible for capturing and processing input events.
 	 */
-	explicit DeviceManager(
+	explicit FDeviceManager(
 	    const TSharedRef<FGenericApplicationMessageHandler>& InMessageHandler);
 	/**
 	 * Called every frame to update Controller-State
